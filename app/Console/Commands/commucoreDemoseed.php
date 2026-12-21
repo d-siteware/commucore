@@ -131,9 +131,6 @@ class commucoreDemoseed extends Command
         $cursor = null;
 
         do {
-            // Connection::scan(cursor, options) — die Facade-phpdoc zeigt die
-            // phpredis-Signatur, der Server nutzt predis mit Options-Array.
-            // @phpstan-ignore argument.type
             $result = $redis->scan($cursor, ['match' => $prefix.'queues:*', 'count' => 1000]);
 
             if ($result === false) {

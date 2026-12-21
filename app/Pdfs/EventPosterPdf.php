@@ -259,14 +259,7 @@ final class EventPosterPdf extends TCPDF
         $heroX = 14;
         $heroW = 182;
 
-        $this->Image(
-            file: $imagePath,
-            x: $heroX,
-            y: $heroY,
-            w: $heroW,
-            h: $heroH,
-            fitbox: 'CM',
-        );
+        $this->Image($imagePath, $heroX, $heroY, $heroW, $heroH, '', '', '', false, 300, '', false, false, 0, 'CM');
 
         $this->SetY($heroY + $heroH + 5);
     }
@@ -394,13 +387,7 @@ final class EventPosterPdf extends TCPDF
             $tmpFile = tempnam(sys_get_temp_dir(), 'qr_').'_poster.svg';
             file_put_contents($tmpFile, $svgString);
 
-            $this->ImageSVG(
-                file: $tmpFile,
-                x: 162,
-                y: $footerY,
-                w: 30,
-                h: 30,
-            );
+            $this->ImageSVG($tmpFile, 162, $footerY, 30, 30);
 
             @unlink($tmpFile);
         } catch (\Throwable) {
