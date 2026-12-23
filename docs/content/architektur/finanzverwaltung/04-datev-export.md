@@ -2,7 +2,7 @@
 
 ## Überblick
 
-CommuCore exportiert Buchungsdaten im **DATEV-Format (EXTF) Buchungsstapel** (Hauptversion 700, Formatversion 12). Der Export wird automatisch beim Abschluss eines Geschäftsjahres erzeugt; zusätzlich können geprüfte Monatsberichte einzeln exportiert werden.
+CommuCore exportiert Buchungsdaten im **DATEV-Format (EXTF) Buchungsstapel** (Hauptversion 700, Formatversion 13). Der Export wird automatisch beim Abschluss eines Geschäftsjahres erzeugt; zusätzlich können geprüfte Monatsberichte einzeln exportiert werden.
 
 Referenz: [DATEV Developer Portal – DATEV-Format](https://developer.datev.de/de/file-format/details/datev-format/getting-started)
 
@@ -21,7 +21,7 @@ Weitere Settings (Defaults passen für SKR42):
 
 | Key | Default | Bedeutung |
 |-----|---------|-----------|
-| `datev.konto_laenge` | `5` | Sachkontonummernlänge (SKR42 = 5-stellig). **Achtung:** Bei zu kleinem Wert interpretiert DATEV die Konten als Personenkonten |
+| `datev.konto_laenge` | `5` | Sachkontonummernlänge des Mandats (SKR42-Standard = 5-stellig). Ein bewusst abweichender Wert wird in beiden Exportpfaden verwendet. **Achtung:** Bei zu kleinem Wert interpretiert DATEV die Konten als Personenkonten |
 | `datev.skr` | `42` | Sachkontenrahmen (Header-Feld 27) |
 | `datev.application_info` | `CommuCore` | „Exportiert von" im Header |
 

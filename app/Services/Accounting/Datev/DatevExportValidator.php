@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Services\Accounting\Datev;
 
 use App\Enums\AccountType;
+use App\Enums\ReportStatus;
 use App\Models\Accounting\AccountReport;
 use App\Models\Accounting\Transaction;
 use App\Services\Accounting\DatevSettingsService;
@@ -67,19 +68,19 @@ final class DatevExportValidator
     private function checkKontoLaenge(): DatevCheck
     {
         $laenge = $this->settings->kontoLaenge();
-        $passed = in_array($laenge, [4, 5, 6, 7], true);
+        $passed = in_array($laenge, [4, 5, 6, 7, 8], true);
 
         return new DatevCheck(
             label: 'Sachkontenlänge',
             type: DatevCheckType::Warning,
             passed: $passed,
-            message: $passed ? '' : "Die Sachkontenlänge {$laenge} ist unüblich. Erlaubt sind 4–7 Stellen.",
+            message: $passed ? '' : "Die Sachkontenlänge {$laenge} ist unüblich. Erlaubt sind 4–8 Stellen.",
         );
     }
 
     private function checkReportAudited(AccountReport $report): DatevCheck
     {
-        $passed = $report->status === \App\Enums\ReportStatus::audited;
+        $passed = $report->status === ReportStatus::audited;
 
         return new DatevCheck(
             label: 'Bericht geprüft',
@@ -191,7 +192,7 @@ final class DatevExportValidator
                 continue;
             }
             $number = ltrim($bookingAccount->number, '0');
-            if ($number === '' || !ctype_digit($number)) {
+            if ($number === '' || ! ctype_digit($number)) {
                 $invalidNumbers[] = $transaction->id;
             }
         }

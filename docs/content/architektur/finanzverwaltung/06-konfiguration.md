@@ -13,7 +13,7 @@ Die DATEV-Konfiguration wird über den `DatevSettingsService` verwaltet. Die Wer
 | `datev.berater_nr` | `string` | `0000` | DATEV-Beraternummer (vom Steuerberater) |
 | `datev.mandant_nr` | `string` | `00000` | DATEV-Mandantennummer (vom Steuerberater) |
 | `datev.fiscal_year_start` | `integer` | `1` | Monat des Geschäftsjahresbeginns (1 = Januar) |
-| `datev.konto_laenge` | `integer` | `4` | Sachkontonummernlänge (SKR49 = immer 4) |
+| `datev.konto_laenge` | `integer` | `5` | Sachkontonummernlänge des Mandats (SKR42-Standard = 5; abweichend konfigurierte Werte bleiben erhalten) |
 | `datev.application_info` | `string` | `CommuCore` | Freitext im DATEV-Header |
 
 ---
@@ -69,7 +69,7 @@ $settings->toArray();
 //   'berater_nr'        => '1234567',
 //   'mandant_nr'        => '12345',
 //   'fiscal_year_start' => 1,
-//   'konto_laenge'      => 4,
+//   'konto_laenge'      => 5,
 //   'application_info'  => 'CommuCore',
 //   'is_configured'     => true,
 // ]

@@ -34,7 +34,7 @@ return [
             'skr_42' => 'Associations, foundations, non-profit GmbH',
             'skr_49' => 'Associations (legacy, 4 digits)',
             'konto_laenge' => 'G/L account number length',
-            'konto_laenge_description' => 'Derived automatically from the chart of accounts (SKR42 = 5).',
+            'konto_laenge_description' => 'SKR42 defaults to 5 digits; a separately configured client account length is retained.',
             'application_info' => 'Exported by',
             'application_info_description' => 'Appears in the DATEV header (max. 25 characters)',
             'recipient_email' => 'Email for DATEV dispatch',

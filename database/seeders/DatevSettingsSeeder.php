@@ -35,7 +35,7 @@ class DatevSettingsSeeder extends Seeder
             ],
             [
                 'key' => 'konto_laenge',
-                'value' => 4,             // SKR49 = immer 4-stellig
+                'value' => 5,             // SKR42 = standardmäßig 5-stellig
                 'type' => 'integer',
             ],
             [
@@ -46,7 +46,7 @@ class DatevSettingsSeeder extends Seeder
         ];
 
         foreach ($defaults as $setting) {
-            Setting::updateOrCreate(
+            Setting::firstOrCreate(
                 [
                     'group' => 'datev',
                     'key' => $setting['key'],

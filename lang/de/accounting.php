@@ -34,7 +34,7 @@ return [
             'skr_42' => 'Vereine, Stiftungen, gemeinnützige GmbH',
             'skr_49' => 'Vereine (Alt, 4-stellig)',
             'konto_laenge' => 'Sachkontenlänge',
-            'konto_laenge_description' => 'Wird automatisch vom Kontenrahmen abgeleitet (SKR42 = 5).',
+            'konto_laenge_description' => 'SKR42 verwendet standardmäßig 5 Stellen; eine abweichend konfigurierte Mandatslänge bleibt erhalten.',
             'application_info' => 'Exportiert von',
             'application_info_description' => 'Erscheint im DATEV-Header (max. 25 Zeichen)',
             'recipient_email' => 'E-Mail für DATEV-Versand',

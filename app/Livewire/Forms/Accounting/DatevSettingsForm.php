@@ -75,7 +75,7 @@ final class DatevSettingsForm extends Form
 
     public function save(DatevSettingsService $datevSettings): void
     {
-        $this->syncKontoLaenge();
+        $this->syncKontoLaenge($datevSettings);
 
         $datevSettings->setBeraterNr($this->berater_nr);
         $datevSettings->setMandantNr($this->mandant_nr);
@@ -86,12 +86,14 @@ final class DatevSettingsForm extends Form
     }
 
     /**
-     * Die Sachkontenlänge ist kein freier Wert, sondern ergibt sich aus dem
-     * gewählten Kontenrahmen (SKR42 = 5). Wird beim Laden, Speichern und
-     * bei SKR-Änderung synchronisiert.
+     * SKR42 verwendet standardmäßig fünf Stellen. Eine bewusst konfigurierte
+     * Mandatslänge über fünf Stellen bleibt beim Laden und Speichern erhalten.
      */
-    public function syncKontoLaenge(): void
+    public function syncKontoLaenge(?DatevSettingsService $datevSettings = null): void
     {
-        $this->konto_laenge = self::KONTO_LAENGE_BY_SKR[$this->skr] ?? 5;
+        $standardLaenge = self::KONTO_LAENGE_BY_SKR[$this->skr] ?? 5;
+        $configuredLaenge = ($datevSettings ?? app(DatevSettingsService::class))->kontoLaenge();
+
+        $this->konto_laenge = $configuredLaenge > 5 ? $configuredLaenge : $standardLaenge;
     }
 }

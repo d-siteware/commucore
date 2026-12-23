@@ -20,7 +20,7 @@ use Illuminate\Support\Facades\Storage;
  * Generiert einen DATEV Buchungsstapel (CSV) aus einem abgeschlossenen FiscalYear
  * oder einem geprüften AccountReport (Monatsbericht).
  *
- * Format: DATEV-Format (EXTF), Hauptversion 700, Buchungsstapel Formatversion 12
+ * Format: DATEV-Format (EXTF), Hauptversion 700, Buchungsstapel Formatversion 13
  *
  * Aufbau der CSV (gemäß offizieller Formatbeschreibung):
  *   Zeile 1: Metaheader – 31 Felder
@@ -291,9 +291,7 @@ final class DatevExportService
     private function buildMetaHeader(FiscalYear $fiscalYear): string
     {
         $type = $fiscalYear->bookingAccountType;
-        $kontoLaenge = $type !== null
-            ? (string) $type->account_length
-            : (string) $this->settings->kontoLaenge();
+        $kontoLaenge = (string) $this->settings->kontoLaenge();
         $skr = $type !== null
             ? $type->datev_skr_code
             : $this->settings->skr();
@@ -342,7 +340,7 @@ final class DatevExportService
             '700',                                          // 2  Versionsnummer des Formats
             '21',                                           // 3  Datenkategorie (21 = Buchungsstapel)
             $this->text('Buchungsstapel'),                  // 4  Formatname
-            '12',                                           // 5  Formatversion
+            '13',                                           // 5  Formatversion
             $erstellt,                                      // 6  Erzeugt am (YYYYMMDDHHmmssfff)
             '',                                             // 7  Importiert (wird beim Import gesetzt)
             '',                                             // 8  Herkunft (wird beim Import durch "SV" ersetzt)
@@ -377,7 +375,7 @@ final class DatevExportService
     // ==================== Spaltenheader (Zeile 2) ====================
 
     /**
-     * Offizielle Spaltenüberschriften des Buchungsstapels (Formatversion 12): 125 Felder.
+     * Offizielle Spaltenüberschriften des Buchungsstapels (Formatversion 13): 125 Felder.
      */
     private function buildColumnHeader(): string
     {
@@ -480,7 +478,7 @@ final class DatevExportService
     // ==================== Datensatz (Zeile 3+) ====================
 
     /**
-     * Buchungsdatensatz mit 125 Feldern (Formatversion 12).
+     * Buchungsdatensatz mit 125 Feldern (Formatversion 13).
      *
      * Kassenbuch-Konvention:
      *   Konto (7)      = Geldkonto (Kasse/Bank/PayPal)
@@ -524,7 +522,7 @@ final class DatevExportService
 
         $kost1 = ($transaction->area ?? $bookingAccount->area)->datevKost1();
 
-        $fields = array_fill(0, 124, '""');
+        $fields = array_fill(0, 125, '""');
 
         $fields[0] = $umsatz;                       // 1  Umsatz (immer positiv)
         $fields[1] = $this->text($sollHaben);       // 2  Soll/Haben-Kennzeichen (bezieht sich auf Feld 7)

@@ -70,11 +70,34 @@ describe('DatevExportService::exportForReport', function (): void {
         Storage::disk('local')->assertExists('private/'.$path);
 
         $content = Storage::disk('local')->get('private/'.$path);
+        $headerFields = explode(';', explode("\r\n", $content)[0]);
+
         expect($content)
             ->toContain('EXTF')
             ->toContain('Buchungsstapel')
             ->toContain('20251101') // datumVon im Header
-            ->toContain('20251130'); // datumBis im Header
+            ->toContain('20251130') // datumBis im Header
+            ->and($headerFields[4])->toBe('13')
+            ->and($headerFields[13])->toBe('5');
+    });
+
+    it('uses a non-default mandate account length in the monthly report header', function (): void {
+        Storage::fake('local');
+        app(DatevSettingsService::class)->setKontoLaenge(6);
+
+        $account = Account::factory()->create();
+        $report = AccountReport::factory()->create([
+            'account_id' => $account->id,
+            'status' => ReportStatus::audited,
+            'period_start' => '2025-11-01',
+            'period_end' => '2025-11-30',
+        ]);
+
+        $path = app(DatevExportService::class)->exportForReport($report);
+        $content = Storage::disk('local')->get('private/'.$path);
+        $headerFields = explode(';', explode("\r\n", $content)[0]);
+
+        expect($headerFields[13])->toBe('6');
     });
 
     it('skips transactions outside the report period', function (): void {

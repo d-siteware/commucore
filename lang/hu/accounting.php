@@ -34,7 +34,7 @@ return [
             'skr_42' => 'Egyesületek, alapítványok, közhasznú GmbH',
             'skr_49' => 'Egyesületek (régi, 4 számjegyű)',
             'konto_laenge' => 'Főkönyvi számlahossz',
-            'konto_laenge_description' => 'Automatikusan a számlakeretből származik (SKR42 = 5).',
+            'konto_laenge_description' => 'Az SKR42 alapértelmezés szerint 5 számjegyű; az ügyfélhez külön beállított számlahossz megmarad.',
             'application_info' => 'Exportálta',
             'application_info_description' => 'Megjelenik a DATEV fejlécben (max. 25 karakter)',
             'recipient_email' => 'E-mail a DATEV küldéshez',

@@ -7,9 +7,11 @@ use App\Enums\TransactionStatus;
 use App\Enums\TransactionType;
 use App\Models\Accounting\Account;
 use App\Models\Accounting\BookingAccount;
+use App\Models\Accounting\BookingAccountType;
 use App\Models\Accounting\FiscalYear;
 use App\Models\Accounting\Transaction;
 use App\Services\Accounting\Datev\DatevExportService;
+use App\Services\Accounting\DatevSettingsService;
 use Illuminate\Support\Facades\Storage;
 
 /**
@@ -27,6 +29,10 @@ function datevExportLines(array $transactionAttributes = [], ?callable $setup = 
         'closed_at' => now()->subYear()->endOfYear(),
     ]);
 
+    if ($setup !== null) {
+        $setup($fiscalYear, $account, $bookingAccount);
+    }
+
     $transaction = Transaction::factory()->create(array_merge([
         'date' => now()->subYear()->addMonths(3),
         'label' => 'Testbuchung',
@@ -40,10 +46,6 @@ function datevExportLines(array $transactionAttributes = [], ?callable $setup = 
     ], $transactionAttributes));
 
     $fiscalYear->transactions()->attach($transaction->id, ['locked_at' => now()]);
-
-    if ($setup !== null) {
-        $setup($fiscalYear, $account, $bookingAccount);
-    }
 
     $service = app(DatevExportService::class);
     $path = $service->export($fiscalYear);
@@ -112,7 +114,7 @@ describe('DatevExportService', function (): void {
         $lines = datevExportLines();
 
         // Zeile 1: Metaheader – Textfelder in Anführungszeichen
-        expect($lines[0])->toStartWith('"EXTF";700;21;"Buchungsstapel";12;');
+        expect($lines[0])->toStartWith('"EXTF";700;21;"Buchungsstapel";13;');
 
         $headerFields = explode(';', $lines[0]);
         expect($headerFields)->toHaveCount(31);
@@ -123,7 +125,20 @@ describe('DatevExportService', function (): void {
             ->and($headerFields[26])->toBe('"42"');
     });
 
-    it('generates column header and data rows with 125/124 fields', function (): void {
+    it('uses the configured mandate account length instead of the fiscal year chart default', function (): void {
+        $lines = datevExportLines([], function (FiscalYear $fiscalYear): void {
+            $type = BookingAccountType::factory()->create([
+                'datev_skr_code' => '42',
+                'account_length' => 5,
+            ]);
+            $fiscalYear->update(['booking_account_type_id' => $type->id]);
+            app(DatevSettingsService::class)->setKontoLaenge(6);
+        });
+
+        expect(explode(';', $lines[0])[13])->toBe('6');
+    });
+
+    it('generates format version 13 column headers and data rows with 125 fields', function (): void {
         $lines = datevExportLines();
 
         expect($lines[1])->toContain('Umsatz (ohne Soll/Haben-Kz)')
@@ -131,7 +146,7 @@ describe('DatevExportService', function (): void {
             ->and($lines[1])->toContain('Belegdatum');
 
         expect(explode(';', $lines[1]))->toHaveCount(125)
-            ->and(explode(';', $lines[2]))->toHaveCount(124);
+            ->and(explode(';', $lines[2]))->toHaveCount(125);
     });
 
     it('uses Kassenbuch convention: Konto = Geldkonto, Gegenkonto = Sachkonto', function (): void {

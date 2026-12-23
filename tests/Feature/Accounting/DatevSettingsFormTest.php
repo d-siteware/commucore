@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Livewire\App\Branding\Page;
 use App\Models\User;
 use App\Services\Accounting\DatevSettingsService;
+use Database\Seeders\DatevSettingsSeeder;
 use Livewire\Livewire;
 
 describe('DATEV settings form (Branding page)', function (): void {
@@ -66,6 +67,55 @@ describe('DATEV settings form (Branding page)', function (): void {
             ->assertSet('datevForm.konto_laenge', 5);
 
         expect(app(DatevSettingsService::class)->kontoLaenge())->toBe(5);
+    });
+
+    it('preserves a deliberately configured mandate account length above five when saving the form', function (): void {
+        $settings = app(DatevSettingsService::class);
+        $settings->setKontoLaenge(6);
+        $user = User::factory()->create(['is_admin' => true]);
+
+        Livewire::actingAs($user)
+            ->test(Page::class)
+            ->set('datevForm.berater_nr', '12345')
+            ->set('datevForm.mandant_nr', '67890')
+            ->call('saveDatev')
+            ->assertHasNoErrors()
+            ->assertSet('datevForm.konto_laenge', 6);
+
+        expect($settings->kontoLaenge())->toBe(6);
+    });
+
+    it('seeds the SKR42 default without overwriting an existing mandate account length', function (): void {
+        $seeder = new DatevSettingsSeeder;
+        $settings = app(DatevSettingsService::class);
+
+        $seeder->run();
+        expect($settings->kontoLaenge())->toBe(5);
+
+        $settings->setKontoLaenge(6);
+        $seeder->run();
+
+        expect($settings->kontoLaenge())->toBe(6);
+    });
+
+    it('corrects a legacy four-digit SKR42 default and preserves configured lengths', function (): void {
+        $settings = app(DatevSettingsService::class);
+        $settings->setKontoLaenge(4);
+        expect($settings->kontoLaenge())->toBe(4);
+
+        $migration = require database_path('migrations/2026_12_23_000001_correct_datev_skr42_account_length.php');
+        $migration->up();
+
+        expect($settings->kontoLaenge())->toBe(5);
+
+        $settings->setKontoLaenge(6);
+        $migration->up();
+        expect($settings->kontoLaenge())->toBe(6);
+
+        $settings->setSkr('49');
+        $settings->setKontoLaenge(4);
+        $migration->up();
+        expect($settings->kontoLaenge())->toBe(4);
     });
 
     it('rejects invalid Beraternummer and Mandantennummer', function (): void {

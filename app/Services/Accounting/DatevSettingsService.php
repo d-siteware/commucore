@@ -16,7 +16,7 @@ use App\Services\SettingsService;
  *   datev.berater_nr         – Beraternummer (4–7-stellig)
  *   datev.mandant_nr         – Mandantennummer (1–5-stellig)
  *   datev.fiscal_year_start  – Monat des WJ-Beginns (1–12)
- *   datev.konto_laenge       – Sachkontonummernlänge (5 für SKR42)
+ *   datev.konto_laenge       – Sachkontonummernlänge (SKR42-Standard: 5)
  *   datev.skr                – Sachkontenrahmen ('42' = Vereine/Stiftungen)
  *   datev.application_info   – Freitext für DATEV-Header
  *   datev.recipient_email    – E-Mail für DATEV-Versand
@@ -48,7 +48,7 @@ final class DatevSettingsService
     }
 
     /**
-     * Sachkontonummernlänge – für SKR42 (5-stellige Sachkonten, z.B. 16000) immer 5.
+     * Sachkontonummernlänge des DATEV-Mandats (SKR42-Standard: 5).
      *
      * Achtung: Bei zu kleiner Sachkontenlänge interpretiert DATEV längere
      * Kontonummern als Personenkonten (Debitoren/Kreditoren).
