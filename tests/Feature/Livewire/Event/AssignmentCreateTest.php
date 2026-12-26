@@ -26,7 +26,7 @@ test('neue aufgabe öffnet das modal mit den vorgabewerten', function (): void {
     Livewire::test(ShowPage::class, ['event' => $event])
         ->call('startNewAssigment')
         ->assertSet('assignmentForm.status', AssignmentStatus::draft->value)
-        ->assertSet('assignmentForm.due_at', now()->format('Y-m-d'))
+        ->assertSet('assignmentForm.due_at', now('Europe/Berlin')->format('Y-m-d'))
         ->assertSet('assignmentForm.member_id', Member::first()->id);
 });
 
