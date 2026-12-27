@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 use App\Enums\MemberFeeType;
 use App\Enums\SepaCollectionAttemptStatus;
+use App\Enums\TransactionStatus;
+use App\Enums\TransactionType;
 use App\Models\Accounting\Account;
 use App\Models\Accounting\FiscalYear;
 use App\Models\Accounting\Transaction;
@@ -71,8 +73,8 @@ describe('findOpenCandidates', function (): void {
         $mandate = SepaMandate::factory()->for($member)->create();
         $transaction = Transaction::factory()->create([
             'account_id' => $account->id,
-            'type' => \App\Enums\TransactionType::Deposit,
-            'status' => \App\Enums\TransactionStatus::booked,
+            'type' => TransactionType::Deposit,
+            'status' => TransactionStatus::booked,
             'amount_net' => 1_000_00,
             'amount_gross' => 1_000_00,
         ]);
@@ -146,7 +148,14 @@ describe('findOpenCandidates', function (): void {
 
         $member = Member::factory()->create(['fee_type' => MemberFeeType::FULL]);
         $mandate = SepaMandate::factory()->for($member)->create();
-        $transaction = Transaction::factory()->create(['account_id' => $account->id]);
+        $transaction = Transaction::factory()->create([
+            'account_id' => $account->id,
+            'amount_gross' => 500,
+            'amount_net' => 500,
+            'vat' => 0,
+            'type' => TransactionType::Deposit,
+            'status' => TransactionStatus::booked,
+        ]);
         MemberTransaction::factory()->create([
             'member_id' => $member->id,
             'transaction_id' => $transaction->id,
