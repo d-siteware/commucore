@@ -222,6 +222,7 @@ final class EbicsService
     private function getOrCreateKeyring(): Keyring
     {
         $keyringPath = $this->keyringPath();
+        $this->secureKeyringStorage($keyringPath);
         $passphrase = $this->sepaSettings->ebicsPassphrase();
 
         $keyring = $this->keyringManager()->loadKeyring(
@@ -238,12 +239,29 @@ final class EbicsService
     private function saveKeyring(): void
     {
         $path = $this->keyringPath();
-        $dir = dirname($path);
-
-        if (! is_dir($dir)) {
-            mkdir($dir, 0755, true);
-        }
+        $this->secureKeyringStorage($path);
 
         $this->keyringManager()->saveKeyring($this->keyring(), $path);
+
+        if (! chmod($path, 0600)) {
+            throw new \RuntimeException('Unable to secure EBICS keyring file permissions.');
+        }
+    }
+
+    private function secureKeyringStorage(string $path): void
+    {
+        $directory = dirname($path);
+
+        if (! is_dir($directory) && ! mkdir($directory, 0700, true) && ! is_dir($directory)) {
+            throw new \RuntimeException('Unable to create EBICS keyring directory.');
+        }
+
+        if (! chmod($directory, 0700)) {
+            throw new \RuntimeException('Unable to secure EBICS keyring directory permissions.');
+        }
+
+        if (is_file($path) && ! chmod($path, 0600)) {
+            throw new \RuntimeException('Unable to secure EBICS keyring file permissions.');
+        }
     }
 }

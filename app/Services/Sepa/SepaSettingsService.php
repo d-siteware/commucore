@@ -6,6 +6,7 @@ namespace App\Services\Sepa;
 
 use App\Models\Accounting\Account;
 use App\Services\SettingsService;
+use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Support\Facades\Crypt;
 
 final readonly class SepaSettingsService
@@ -123,13 +124,22 @@ final readonly class SepaSettingsService
 
         try {
             return Crypt::decryptString($value);
-        } catch (\Exception $e) {
-            return $value;
+        } catch (DecryptException) {
+            return '';
         }
+    }
+
+    public function hasEbicsPassphrase(): bool
+    {
+        return $this->ebicsPassphrase() !== '';
     }
 
     public function setEbicsPassphrase(string $value): void
     {
+        if ($value === '') {
+            return;
+        }
+
         $this->settings->set('sepa.ebics_passphrase', Crypt::encryptString($value));
     }
 
@@ -139,7 +149,7 @@ final readonly class SepaSettingsService
             && $this->ebicsHostId() !== ''
             && $this->ebicsPartnerId() !== ''
             && $this->ebicsUserId() !== ''
-            && $this->ebicsPassphrase() !== '';
+            && $this->hasEbicsPassphrase();
     }
 
     public function isConfigured(): bool
@@ -160,7 +170,7 @@ final readonly class SepaSettingsService
             'ebics_host_id' => $this->ebicsHostId(),
             'ebics_partner_id' => $this->ebicsPartnerId(),
             'ebics_user_id' => $this->ebicsUserId(),
-            'ebics_passphrase' => $this->ebicsPassphrase(),
+            'has_ebics_passphrase' => $this->hasEbicsPassphrase(),
             'is_configured' => $this->isConfigured(),
             'is_ebics_configured' => $this->isEbicsConfigured(),
             'ebics_country_code' => $this->ebicsCountryCode(),

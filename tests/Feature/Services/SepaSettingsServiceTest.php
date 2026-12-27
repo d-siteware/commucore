@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 use App\Models\Accounting\Account;
 use App\Services\Sepa\SepaSettingsService;
+use App\Services\SettingsService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\DB;
 
 uses(RefreshDatabase::class);
 
@@ -77,6 +80,13 @@ describe('EBICS settings', function (): void {
         expect(settingsService()->ebicsPartnerId())->toBe('PARTNER01');
         expect(settingsService()->ebicsUserId())->toBe('USER001');
         expect(settingsService()->ebicsPassphrase())->toBe('secret123');
+
+        $storedValue = json_decode((string) DB::table('settings')
+            ->where('group', 'sepa')
+            ->where('key', 'ebics_passphrase')
+            ->value('value'), true);
+
+        expect(Crypt::decryptString($storedValue))->toBe('secret123');
     });
 
 });
@@ -99,6 +109,17 @@ describe('configuration checks', function (): void {
         expect(settingsService()->isEbicsConfigured())->toBeFalse();
     });
 
+    it('fails closed when the stored EBICS passphrase cannot be decrypted', function (): void {
+        settingsService()->setEbicsHost('https://ebics.bank.de');
+        settingsService()->setEbicsHostId('HID');
+        settingsService()->setEbicsPartnerId('PID');
+        settingsService()->setEbicsUserId('UID');
+        app(SettingsService::class)->set('sepa.ebics_passphrase', 'not-an-encrypted-passphrase');
+
+        expect(settingsService()->ebicsPassphrase())->toBe('')
+            ->and(settingsService()->isEbicsConfigured())->toBeFalse();
+    });
+
     it('isEbicsConfigured returns true when all EBICS fields are set', function (): void {
         settingsService()->setEbicsHost('https://ebics.bank.de');
         settingsService()->setEbicsHostId('HID');
@@ -111,6 +132,7 @@ describe('configuration checks', function (): void {
 
     it('toArray returns all settings', function (): void {
         settingsService()->setCreditorId('DE00ZZZ00000000000');
+        settingsService()->setEbicsPassphrase('do-not-return-this');
 
         $data = settingsService()->toArray();
 
@@ -119,6 +141,8 @@ describe('configuration checks', function (): void {
         expect($data)->toHaveKey('pain_format');
         expect($data)->toHaveKey('transfer_mode');
         expect($data)->toHaveKey('ebics_host');
+        expect($data)->not->toHaveKey('ebics_passphrase')
+            ->and($data['has_ebics_passphrase'])->toBeTrue();
     });
 
 });

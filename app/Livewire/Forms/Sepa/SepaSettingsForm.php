@@ -34,6 +34,10 @@ class SepaSettingsForm extends Form
     public function rules(): array
     {
         $ebicsRequired = $this->transfer_mode === 'ebics' ? 'required' : 'nullable';
+        $ebicsPassphraseRequired = $this->transfer_mode === 'ebics'
+            && ! app(SepaSettingsService::class)->hasEbicsPassphrase()
+                ? 'required'
+                : 'nullable';
 
         return [
             'creditor_id' => ['required', 'string', 'regex:/^[A-Z]{2}[0-9]{2}[A-Z0-9]{2,25}$/'],
@@ -45,7 +49,7 @@ class SepaSettingsForm extends Form
             'ebics_host_id' => [$ebicsRequired, 'string', 'max:255'],
             'ebics_partner_id' => [$ebicsRequired, 'string', 'max:255'],
             'ebics_user_id' => [$ebicsRequired, 'string', 'max:255'],
-            'ebics_passphrase' => [$ebicsRequired, 'string', 'max:1024'],
+            'ebics_passphrase' => [$ebicsPassphraseRequired, 'string', 'max:1024'],
         ];
     }
 
@@ -63,7 +67,7 @@ class SepaSettingsForm extends Form
         $this->ebics_host_id = $sepaSettings->ebicsHostId();
         $this->ebics_partner_id = $sepaSettings->ebicsPartnerId();
         $this->ebics_user_id = $sepaSettings->ebicsUserId();
-        $this->ebics_passphrase = $sepaSettings->ebicsPassphrase();
+        $this->ebics_passphrase = '';
     }
 
     public function save(SepaSettingsService $sepaSettings): void
@@ -77,7 +81,11 @@ class SepaSettingsForm extends Form
         $sepaSettings->setEbicsHostId($this->ebics_host_id);
         $sepaSettings->setEbicsPartnerId($this->ebics_partner_id);
         $sepaSettings->setEbicsUserId($this->ebics_user_id);
-        $sepaSettings->setEbicsPassphrase($this->ebics_passphrase);
+
+        if ($this->ebics_passphrase !== '') {
+            $sepaSettings->setEbicsPassphrase($this->ebics_passphrase);
+            $this->ebics_passphrase = '';
+        }
     }
 
     public function bankAccounts(): array

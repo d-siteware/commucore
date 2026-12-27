@@ -63,6 +63,8 @@ final class Page extends Component
 
     public function mount(SettingsService $settings, SepaSettingsService $sepaSettings): void
     {
+        $this->checkPrivilege(Setting::class);
+
         $this->form->load();
         $this->sepaForm->load();
         $this->datevForm->load();
@@ -381,16 +383,18 @@ final class Page extends Component
 
     public function render(): View
     {
+        $this->checkPrivilege(Setting::class);
+
         $status = app(OnboardingStatusService::class)->getStatus();
 
         return view('livewire.app.branding.page', [
             'tabNeedsAttention' => [
-                'org-data' => !($status['has_organization_data'] ?? true),
-                'org-texts'   => !($status['has_about_us'] ?? true),
-                'org-statute' => !($status['has_statute'] ?? true),
-                'org-logo'    => !($status['has_logo'] ?? true),
-                'datev'       => !($status['has_datev_berater_nr'] ?? false)
-                                || !($status['has_datev_mandant_nr'] ?? false),
+                'org-data' => ! ($status['has_organization_data'] ?? true),
+                'org-texts' => ! ($status['has_about_us'] ?? true),
+                'org-statute' => ! ($status['has_statute'] ?? true),
+                'org-logo' => ! ($status['has_logo'] ?? true),
+                'datev' => ! ($status['has_datev_berater_nr'] ?? false)
+                                || ! ($status['has_datev_mandant_nr'] ?? false),
             ],
         ])->title(__('branding.page.heading'));
     }

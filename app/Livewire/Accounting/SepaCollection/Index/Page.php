@@ -8,15 +8,14 @@ use App\Enums\FeeInterval;
 use App\Enums\SepaCollectionAttemptStatus;
 use App\Livewire\Traits\HandlesErrors;
 use App\Livewire\Traits\HasPrivileges;
-use App\Models\Membership\Member;
 use App\Models\Sepa\SepaCollectionAttempt;
+use App\Models\Setting;
 use App\Services\FeeService;
 use App\Services\Sepa\SepaCollectionService;
 use App\Services\Sepa\SepaReturnDebitService;
 use App\Services\Sepa\SepaSettingsService;
 use Flux\Flux;
 use Illuminate\Contracts\View\View;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Livewire\Attributes\Computed;
 use Livewire\Component;
@@ -32,7 +31,7 @@ final class Page extends Component
 
     public function mount(): void
     {
-        // nothing to initialize
+        $this->checkPrivilege(Setting::class);
     }
 
     public function setSelectedTab(string $tab): void
@@ -123,6 +122,8 @@ final class Page extends Component
 
     public function createAttempts(SepaCollectionService $collectionService): void
     {
+        $this->checkPrivilege(Setting::class);
+
         $candidates = $this->openCandidates();
 
         if ($candidates->isEmpty()) {
@@ -161,6 +162,8 @@ final class Page extends Component
 
     public function generateXml(SepaCollectionService $collectionService): mixed
     {
+        $this->checkPrivilege(Setting::class);
+
         $candidates = $this->openCandidates();
 
         if ($candidates->isEmpty()) {
@@ -212,6 +215,8 @@ final class Page extends Component
         SepaCollectionService $collectionService,
         SepaSettingsService $sepaSettings,
     ): void {
+        $this->checkPrivilege(Setting::class);
+
         if (! $sepaSettings->isEbicsConfigured()) {
             Flux::toast(
                 text: __('sepa.collection.errors.ebics_not_configured'),
@@ -280,6 +285,8 @@ final class Page extends Component
 
     public function confirmAttempt(int $attemptId, SepaCollectionService $collectionService): void
     {
+        $this->checkPrivilege(Setting::class);
+
         $attempt = SepaCollectionAttempt::find($attemptId);
 
         if (! $attempt) {
@@ -303,6 +310,8 @@ final class Page extends Component
 
     public function confirmBatch(string $batchReference, SepaCollectionService $collectionService): void
     {
+        $this->checkPrivilege(Setting::class);
+
         try {
             $transactions = $collectionService->confirmBatch($batchReference);
 
@@ -320,6 +329,8 @@ final class Page extends Component
         int $attemptId,
         SepaReturnDebitService $returnService,
     ): void {
+        $this->checkPrivilege(Setting::class);
+
         $attempt = SepaCollectionAttempt::find($attemptId);
 
         if (! $attempt) {
@@ -353,6 +364,8 @@ final class Page extends Component
 
     public function render(): View
     {
+        $this->checkPrivilege(Setting::class);
+
         return view('livewire.accounting.sepa-collection.index.page')
             ->title(__('sepa.collection.heading'));
     }
